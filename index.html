@@ -111,6 +111,27 @@ ul.list{list-style:none;margin:0;padding:0 2px 0 0;display:flex;flex-direction:c
 .foot{display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
 .foot button{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--glass2);cursor:pointer;font-size:12px}
 .foot button:hover{background:rgba(255,255,255,.14)}
+[hidden]{display:none!important}
+.remtog{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--muted);padding:2px}
+.add .remtog input,.add .remrep input{width:auto;padding:0;accent-color:var(--accent)}
+.rem{display:grid;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.seg{display:flex;gap:4px;padding:3px;background:var(--glass2);border-radius:9px}
+.seg button{flex:1;border:0;background:none;padding:6px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--muted)}
+.seg button.on{background:rgba(255,255,255,.16);color:var(--text)}
+.remrep{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);cursor:pointer}
+.remhint{font-size:11px;color:var(--muted);line-height:1.4}
+.remhint:empty{display:none}
+.chip.rm{color:var(--accent)}
+.toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:99;width:min(340px,calc(100vw - 40px))}
+.toast{padding:14px 16px;border-radius:var(--r);background:rgba(34,20,64,.92);animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.tth{font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ttt{font-size:15px;font-weight:700;margin-top:6px;word-break:break-word}
+.ttd{font-size:12px;color:var(--muted);margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.tta{display:flex;gap:6px;margin-top:12px}
+.tta button{flex:1;padding:7px 6px;border-radius:9px;border:1px solid var(--line);background:var(--glass2);cursor:pointer;font-size:12px}
+.tta button:hover{background:rgba(255,255,255,.16)}
+.tta button[data-a=done]{background:var(--accent);color:#2a1a45;border-color:transparent;font-weight:700}
 ::-webkit-scrollbar{width:6px}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:6px}
 
@@ -157,6 +178,25 @@ ul.list{list-style:none;margin:0;padding:0 2px 0 0;display:flex;flex-direction:c
             <option value="3">Высокая</option>
           </select>
         </div>
+        <label class="remtog"><input type="checkbox" id="remOn"><i class="fas fa-bell"></i> Напомнить</label>
+        <div class="rem" id="remBox" hidden>
+          <div class="seg">
+            <button type="button" class="on" data-m="in">Через</button>
+            <button type="button" data-m="at">В момент</button>
+          </div>
+          <div class="row2" id="remIn">
+            <input name="rn" type="number" min="1" step="1" value="1" title="Сколько">
+            <select name="ru" title="Единица">
+              <option value="1000">сек</option>
+              <option value="60000">мин</option>
+              <option value="3600000" selected>ч</option>
+              <option value="86400000">дн</option>
+            </select>
+          </div>
+          <input name="rat" type="datetime-local" id="remAt" title="Когда напомнить" hidden>
+          <label class="remrep" id="remRepL"><input type="checkbox" name="rrep"> повторять с этим интервалом</label>
+          <div class="remhint" id="remHint"></div>
+        </div>
         <div class="btns">
           <button class="btn" type="submit" id="submit">Добавить</button>
           <button class="btn ghost" type="button" id="cancel" hidden>Отмена</button>
@@ -189,6 +229,7 @@ ul.list{list-style:none;margin:0;padding:0 2px 0 0;display:flex;flex-direction:c
     </div>
   </aside>
 </div>
+<div class="toasts" id="toasts"></div>
 
 <script>
 const GROUPS=[{"name": "Study", "items": [{"name": "E-Learn", "url": "https://elearn.urfu.ru/", "type": "icon", "icon": {"name": "chalkboard-teacher", "prefix": "fas", "label": "Chalkboard Teacher"}}, {"name": "Т-Банк", "url": "https://edu.tbank.ru/", "type": "icon", "icon": {"name": "university", "prefix": "fas", "label": "Bank"}}, {"name": "NeetCode", "url": "https://neetcode.io/roadmap", "type": "icon", "icon": {"name": "laptop-code", "prefix": "fas", "label": "Laptop Code"}}, {"name": "SQL", "url": "https://sql-academy.org/ru/trainer", "type": "icon", "icon": {"name": "database", "prefix": "fas", "label": "Database"}}, {"name": "ЛК УрФУ", "url": "https://istudent.urfu.ru/", "type": "icon", "icon": {"name": "graduation-cap", "prefix": "fas", "label": "University"}}, {"name": "Solvit Task", "url": "https://solvit.space/coding/3212", "type": "icon", "icon": {"name": "code", "prefix": "fas", "label": "Code"}}, {"name": "LeetCode", "url": "https://leetcode.com/", "type": "image", "image": "https://leetcode.com/static/images/LeetCode_logo_rvs.png"}, {"name": "GitHub", "url": "https://github.com/", "type": "icon", "icon": {"name": "github", "prefix": "fab", "label": "GitHub"}}, {"name": "3X-UI", "url": "https://195.63.131.216:8443/panel/panel/", "type": "icon", "icon": {"name": "server", "prefix": "fas", "label": "Server"}}, {"name": "Vdsina", "url": "https://cp.vdsina.com/vds/view/1083166", "type": "icon", "icon": {"name": "beer", "prefix": "fas", "label": "beer"}}, {"name": "NSUCRYPTO", "url": "https://nsucrypto.nsu.ru/", "type": "icon", "icon": {"name": "accessible-icon", "prefix": "fab", "label": "Accessible Icon"}}]}, {"name": "Main", "items": [{"name": "VK", "url": "https://vk.com/feed", "type": "icon", "icon": {"name": "vk", "prefix": "fab", "label": "VK"}}, {"name": "Instagram", "url": "https://www.instagram.com/", "type": "image", "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/instagram.png"}, {"name": "YouTube", "url": "https://www.youtube.com/", "type": "image", "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/youtube.png"}, {"name": "Twitch", "url": "https://www.twitch.tv/", "type": "image", "image": "https://cdn-icons-png.flaticon.com/512/5968/5968819.png"}, {"name": "Gmail", "url": "https://mail.google.com/mail/u/1/#inbox", "type": "image", "image": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/gmail.png"}, {"name": "Genius", "url": "https://genius.com/", "type": "icon", "icon": {"name": "music", "prefix": "fas", "label": "Genius Lyrics"}}, {"name": "Переводчик", "url": "https://translate.google.com/?hl=ru&sl=en&tl=ru&op=translate", "type": "icon", "icon": {"name": "language", "prefix": "fas", "label": "Language"}}, {"name": "Reacts", "url": "https://streamreact.ru/", "type": "icon", "icon": {"name": "film", "prefix": "fas", "label": "Film"}}, {"name": "РЗТ", "url": "https://risazatvorchestvo.com/", "type": "icon", "icon": {"name": "feather", "prefix": "fas", "label": "Feather"}}, {"name": "YouGile", "url": "https://ru.yougile.com/team/087c3ef81492/OBBY-67#OBB-7", "type": "icon", "icon": {"name": "tasks", "prefix": "fas", "label": "Tasks"}}]}, {"name": "Ai Services", "items": [{"name": "ChatGPT", "url": "https://chatgpt.com/", "type": "image", "image": "https://img.icons8.com/?size=512&id=iGqse5s20iex&format=png"}, {"name": "Grok", "url": "https://grok.com/", "type": "image", "image": "https://images.seeklogo.com/logo-png/61/2/grok-logo-png_seeklogo-613403.png"}, {"name": "Gemini", "url": "https://gemini.google.com/", "type": "image", "image": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg"}, {"name": "Claude", "url": "https://claude.ai/", "type": "icon", "icon": {"name": "robot", "prefix": "fas", "label": "AI Assistant"}}, {"name": "Презентации", "url": "https://gamma.app/", "type": "icon", "icon": {"name": "file-powerpoint", "prefix": "fas", "label": "Powerpoint File"}}, {"name": "Qwen", "url": "https://chat.qwen.ai/", "type": "image", "image": "https://cdn.jsdelivr.net/npm/@lobehub/icons-static-png@latest/light/qwen-color.png"}, {"name": "Baba is you", "url": "https://aistudio.google.com/apps/8f55dfc1-23c0-40b7-88e1-2efd21751d6c?showPreview=true&showAssistant=true", "type": "icon", "icon": {"name": "puzzle-piece", "prefix": "fas", "label": "Puzzle Piece"}}]}, {"name": "Clothes", "items": [{"name": "Mowalola", "url": "https://www.mowalola.com/", "type": "icon", "icon": {"name": "tshirt", "prefix": "fas", "label": "Clothing"}}, {"name": "Spin4Spin", "url": "https://spin4spin.com/", "type": "icon", "icon": {"name": "recycle", "prefix": "fas", "label": "Resale"}}, {"name": "ЯМ", "url": "https://market.yandex.ru/", "type": "icon", "icon": {"name": "shopping-cart", "prefix": "fas", "label": "Marketplace"}}, {"name": "ДОВ", "url": "https://dlyaobshegovreda.ru/", "type": "icon", "icon": {"name": "shopping-bag", "prefix": "fas", "label": "Merch"}}, {"name": "Yori Sport", "url": "https://yorisport.ru/", "type": "icon", "icon": {"name": "running", "prefix": "fas", "label": "Sportswear"}}, {"name": "GR Project", "url": "https://grailz-project.ru/", "type": "icon", "icon": {"name": "tag", "prefix": "fas", "label": "Streetwear"}}, {"name": ".Solutions", "url": "https://www.nobody.solutions/", "type": "icon", "icon": {"name": "cog", "prefix": "fas", "label": "Brand"}}, {"name": "AP", "url": "https://archangelparamedic.com/", "type": "icon", "icon": {"name": "theater-masks", "prefix": "fas", "label": "Merch"}}, {"name": "Ozon", "url": "https://www.ozon.ru/", "type": "icon", "icon": {"name": "box", "prefix": "fas", "label": "Marketplace"}}, {"name": "Wildberries", "url": "https://www.wildberries.ru/", "type": "icon", "icon": {"name": "shopping-basket", "prefix": "fas", "label": "Marketplace"}}, {"name": "Avito", "url": "https://www.avito.ru/", "type": "icon", "icon": {"name": "handshake", "prefix": "fas", "label": "Marketplace"}}]}];
@@ -253,6 +294,63 @@ let filter='all',sortBy=load('nt_sort','due'),editId=null;
 const f=$('#f');
 $('#sort').value=sortBy;
 
+/* reminders: form */
+const remOn=$('#remOn'),remBox=$('#remBox'),remAt=$('#remAt'),remRepL=$('#remRepL'),remHint=$('#remHint');
+let remMode='in';
+const hasN='Notification' in window;
+function notifHint(){
+  let m='';
+  if(!hasN)m='браузер не поддерживает уведомления, будет только плашка на странице';
+  else if(Notification.permission==='denied')m='уведомления заблокированы: разреши их через значок слева от адреса, пока будет только плашка на странице';
+  else if(Notification.permission==='default')m='браузер попросит разрешить уведомления';
+  remHint.textContent=m;
+}
+function remUI(){
+  remBox.hidden=!remOn.checked;
+  $('#remIn').hidden=remMode!=='in';
+  remAt.hidden=remMode!=='at';
+  remRepL.hidden=remMode!=='in';
+  $$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===remMode));
+  notifHint();
+}
+remOn.onchange=()=>{
+  if(remOn.checked&&hasN&&Notification.permission==='default')
+    Promise.resolve(Notification.requestPermission()).then(notifHint);
+  remUI();
+};
+$$('.seg button').forEach(b=>b.onclick=()=>{remMode=b.dataset.m;remUI()});
+function remFromForm(){
+  if(!remOn.checked)return null;
+  if(remMode==='at'){
+    const at=remAt.value;
+    return {mode:'at',at,fireAt:new Date(at).getTime(),key:'at'+at};
+  }
+  const n=Math.max(1,parseFloat(f.rn.value)||1),u=+f.ru.value,rep=f.rrep.checked;
+  return {mode:'in',n,u,rep,ms:n*u,fireAt:Date.now()+n*u,key:'in'+n+'|'+u+'|'+rep};
+}
+function fillRem(r){
+  remMode=r?r.mode:'in';
+  remOn.checked=!!r;
+  if(r&&r.mode==='in'){f.rn.value=r.n;f.ru.value=r.u;f.rrep.checked=!!r.rep}
+  if(r&&r.mode==='at')remAt.value=r.at;
+  remUI();
+}
+function fmtDur(ms){
+  const s=Math.round(ms/1000);
+  if(s<60)return s+' с';
+  const m=Math.round(s/60);
+  if(m<60)return m+' мин';
+  const h=Math.floor(m/60),mm=m%60;
+  if(h<48)return h+' ч'+(mm?' '+mm+' мин':'');
+  return Math.round(h/24)+' д';
+}
+function remChip(t){
+  const r=t.rem;if(!r||t.done)return '';
+  if(r.fired&&!r.rep)return '<span class="chip rm"><i class="fas fa-bell-slash"></i> сработало</span>';
+  const d=r.fireAt-Date.now();
+  return `<span class="chip rm"><i class="fas fa-bell"></i> ${d<=0?'сейчас':'через '+fmtDur(d)}${r.rep?' · каждые '+fmtDur(r.ms):''}</span>`;
+}
+
 const persist=()=>save('nt_tasks',tasks);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
@@ -292,6 +390,7 @@ function render(){
         <div class="chips">
           <span class="chip pr">${PR[t.prio]}</span>
           ${di?`<span class="chip ${di.cls}">${di.fmt}${di.rel?' · '+di.rel:''}</span>`:''}
+          ${remChip(t)}
         </div>
       </div>
       <div class="act">
@@ -305,7 +404,7 @@ function render(){
 }
 
 function resetForm(){
-  editId=null;f.reset();f.prio.value='2';
+  editId=null;f.reset();f.prio.value='2';remMode='in';remUI();
   $('#submit').textContent='Добавить';
   $('#cancel').hidden=true;
 }
@@ -314,9 +413,17 @@ f.addEventListener('submit',e=>{
   e.preventDefault();
   const title=f.title.value.trim();
   if(!title){f.title.focus();return}
+  if(remOn.checked&&remMode==='at'&&!remAt.value){remAt.focus();return}
   const data={title,desc:f.desc.value.trim(),due:f.due.value,prio:+f.prio.value};
-  if(editId){const t=tasks.find(x=>x.id===editId);if(t)Object.assign(t,data)}
-  else tasks.push({id:uid(),done:false,created:Date.now(),...data});
+  const rem=remFromForm();
+  if(editId){
+    const t=tasks.find(x=>x.id===editId);
+    if(t){
+      if(rem&&t.rem&&t.rem.key===rem.key&&!t.rem.fired)rem.fireAt=t.rem.fireAt;
+      Object.assign(t,data,{rem});
+    }
+  }
+  else tasks.push({id:uid(),done:false,created:Date.now(),...data,rem});
   resetForm();persist();render();
 });
 $('#cancel').onclick=resetForm;
@@ -331,7 +438,7 @@ $('#list').addEventListener('click',e=>{
   if(a==='del'){tasks=tasks.filter(x=>x.id!==t.id);if(editId===t.id)resetForm()}
   if(a==='edit'){
     editId=t.id;
-    f.title.value=t.title;f.desc.value=t.desc||'';f.due.value=t.due||'';f.prio.value=t.prio;
+    f.title.value=t.title;f.desc.value=t.desc||'';f.due.value=t.due||'';f.prio.value=t.prio;fillRem(t.rem);
     $('#submit').textContent='Сохранить';$('#cancel').hidden=false;f.title.focus();
     return;
   }
@@ -371,8 +478,57 @@ $('#file').onchange=e=>{
   r.readAsText(file);e.target.value='';
 };
 
+/* reminders: firing */
+const toastBox=$('#toasts');
+function toast(t){
+  $$('.toast',toastBox).forEach(x=>{if(x.dataset.id===t.id)x.remove()});
+  const el=document.createElement('div');
+  el.className='toast glass';
+  el.dataset.id=t.id;
+  el.innerHTML=`<div class="tth"><i class="fas fa-bell"></i> Напоминание</div><div class="ttt">${esc(t.title)}</div>${t.desc?`<div class="ttd">${esc(t.desc)}</div>`:''}<div class="tta"><button data-a="done">Готово</button><button data-a="snz">+10 мин</button><button data-a="x">Закрыть</button></div>`;
+  el.onclick=e=>{
+    const a=e.target.dataset.a;if(!a)return;
+    const x=tasks.find(k=>k.id===t.id);
+    if(a==='done'&&x){x.done=true}
+    if(a==='snz'&&x){x.rem=Object.assign(x.rem||{mode:'in'},{fireAt:Date.now()+6e5,fired:false})}
+    if(x){persist();render()}
+    el.remove();
+  };
+  toastBox.appendChild(el);
+  while(toastBox.children.length>5)toastBox.firstChild.remove();
+}
+function notify(t){
+  if(hasN&&Notification.permission==='granted'){
+    try{
+      const n=new Notification('Напоминание',{body:t.title+(t.desc?'\n'+t.desc:''),tag:t.id,requireInteraction:true});
+      n.onclick=()=>{window.focus();n.close()};
+    }catch(e){}
+  }
+  toast(t);
+}
+function remTick(){
+  const fresh=load('nt_tasks',null);
+  if(!Array.isArray(fresh))return;
+  const now=Date.now();
+  const due=fresh.filter(t=>!t.done&&t.rem&&!t.rem.fired&&t.rem.fireAt<=now);
+  if(!due.length)return;
+  due.forEach(t=>{
+    const r=t.rem;
+    if(r.rep&&r.ms>=1000)r.fireAt+=Math.ceil((now-r.fireAt+1)/r.ms)*r.ms;
+    else r.fired=true;
+  });
+  tasks=fresh;persist();render();
+  due.forEach(notify);
+}
+window.addEventListener('storage',e=>{
+  if(e.key==='nt_tasks'){tasks=load('nt_tasks',[]);render()}
+});
+
 render();
-setInterval(render,60000);
+remUI();
+remTick();
+setInterval(remTick,1000);
+setInterval(render,30000);
 </script>
 </body>
 </html>
